@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>圣诞快乐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --deep-green: #0d2818;
+            --dark-green: #1b4332;
+            --mid-green: #2d6a4f;
+            --gold: #d4a373;
+            --cream: #faedcd;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Georgia', 'Songti SC', serif;
+            background: var(--deep-green);
+            overflow-x: hidden;
+        }
+
+        /* 雪花 */
+        .snowflakes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .snowflake {
+            position: absolute;
+            top: -20px;
+            color: rgba(255, 255, 255, 0.5);
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100px) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) translateX(80px) rotate(360deg); opacity: 0; }
+        }
+
+        /* 星星背景 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.9; }
+        }
+
+        /* 封面 */
+        .cover {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            background: linear-gradient(160deg, var(--dark-green) 0%, var(--deep-green) 100%);
+            transition: opacity 1s, visibility 1s;
+        }
+
+        .cover.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .cover-glow {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(212, 163, 115, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .gift-box {
+            width: 180px;
+            height: 180px;
+            position: relative;
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+            z-index: 2;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .gift-box-body {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, var(--mid-green), var(--dark-green));
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+            border: 2px solid rgba(212, 163, 115, 0.4);
+        }
+
+        .gift-box-body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--gold), #b8936a);
+        }
+
+        .gift-box-body::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(90deg, var(--gold), #b8936a);
+        }
+
+        .gift-box-lid {
+            position: absolute;
+            top: -30px;
+            left: -10px;
+            width: 200px;
+            height: 60px;
+            background: linear-gradient(145deg, #40916c, var(--mid-green));
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border: 2px solid rgba(212, 163, 115, 0.5);
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .gift-box.open .gift-box-lid {
+            transform: translateY(-120px) rotate(-25deg);
+        }
+
+        .gift-box-bow {
+            position: absolute;
+            top: -55px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 45px;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .gift-box.open .gift-box-bow {
+            transform: translateX(-50%) translateY(-120px) rotate(25deg);
+        }
+
+        .cover-text {
+            margin-top: 60px;
+            color: var(--cream);
+            font-size: 18px;
+            letter-spacing: 5px;
+            z-index: 2;
+            animation: fadePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes fadePulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        .cover-subtitle {
+            margin-top: 20px;
+            color: rgba(250, 237, 205, 0.4);
+            font-size: 11px;
+            letter-spacing: 3px;
+            z-index: 2;
+        }
+
+        /* 主内容 */
+        .main-content {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 1s, visibility 1s;
+        }
+
+        .main-content.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* 第一部分：大圣诞树 */
+        .section-tree {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        .big-tree {
+            font-size: 150px;
+            cursor: pointer;
+            transition: all 0.5s;
+            user-select: none;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+            position: relative;
+        }
+
+        .big-tree:hover {
+            transform: scale(1.05);
+        }
+
+        .big-tree.lit {
+            animation: treeGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes treeGlow {
+            from { filter: drop-shadow(0 0 30px rgba(212, 163, 115, 0.6)); }
+            to { filter: drop-shadow(0 0 60px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 100px rgba(255, 215, 0, 0.4)); }
+        }
+
+        .tree-lights {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        .tree-lights.active {
+            opacity: 1;
+        }
+
+        .light-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #ffd700;
+            border-radius: 50%;
+            animation: lightBlink 1s ease-in-out infinite;
+        }
+
+        @keyframes lightBlink {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .section-title {
+            color: var(--cream);
+            font-size: 32px;
+            letter-spacing: 8px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .section-subtitle {
+            color: rgba(250, 237, 205, 0.5);
+            font-size: 13px;
+            letter-spacing: 3px;
+            margin-top: 15px;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 40px;
+            color: rgba(250, 237, 205, 0.4);
+            font-size: 12px;
+            letter-spacing: 2px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+
+        /* 第二部分：照片和祝福 */
+        .section-blessing {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+        }
+
+        .blessing-card {
+            background: linear-gradient(145deg, #f8f6f0, #e8e6e0);
+            border-radius: 25px;
+            padding: 60px 40px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 
+                0 40px 100px rgba(0,0,0,0.4),
+                0 0 0 1px rgba(212, 163, 115, 0.3);
+            text-align: center;
+            position: relative;
+            border: 1px solid rgba(212, 163, 115, 0.4);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: transform 1s, opacity 1s;
+        }
+
+        .blessing-card.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .blessing-card::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 1px solid rgba(212, 163, 115, 0.4);
+            border-radius: 15px;
+            pointer-events: none;
+        }
+
+        .photo-frame {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 35px;
+            border-radius: 50%;
+            border: 5px solid var(--gold);
+            overflow: hidden;
+            box-shadow: 
+                0 20px 40px rgba(0,0,0,0.2),
+                0 0 0 12px rgba(212, 163, 115, 0.15);
+            background: #ddd;
+            position: relative;
+        }
+
+        .photo-frame::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent 40%, rgba(255,255,255,0.4) 50%, transparent 60%);
+            animation: shine 4s ease-in-out infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .name {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--dark-green);
+            margin-bottom: 25px;
+            letter-spacing: 3px;
+        }
+
+        .name::after {
+            content: '';
+            display: block;
+            width: 60px;
+            height: 2px;
+            background: var(--gold);
+            margin: 15px auto 0;
+        }
+
+        .message {
+            font-size: 16px;
+            color: #555;
+            line-height: 2.2;
+            margin-bottom: 35px;
+            padding: 0 20px;
+            font-style: italic;
+        }
+
+        .signature {
+            font-size: 14px;
+            color: #888;
+            letter-spacing: 2px;
+        }
+
+        .signature::before {
+            content: '— ';
+            color: var(--gold);
+        }
+
+        /* 第三部分：互动区 */
+        .section-interactive {
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+        }
+
+        .interactive-title {
+            color: var(--cream);
+            font-size: 24px;
+            letter-spacing: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .interactive-subtitle {
+            color: rgba(250, 237, 205, 0.5);
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+        }
+
+        .interactive-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .interactive-item {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(212, 163, 115, 0.25);
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .interactive-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, rgba(212, 163, 115, 0.2) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .interactive-item:hover::before {
+            opacity: 1;
+        }
+
+        .interactive-item:hover {
+            transform: translateY(-8px);
+            border-color: rgba(212, 163, 115, 0.5);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+
+        .interactive-item:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        .interactive-item .icon {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            margin-bottom: 12px;
+            transition: transform 0.3s;
+            position: relative;
+            z-index: 1;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+        }
+
+        .interactive-item:hover .icon {
+            transform: scale(1.15);
+        }
+
+        .interactive-item .label {
+            color: rgba(250, 237, 205, 0.7);
+            font-size: 13px;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .interactive-item .hint {
+            color: rgba(250, 237, 205, 0.35);
+            font-size: 10px;
+            margin-top: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 场景展开区域 */
+        .scene-container {
+            max-width: 420px;
+            width: 100%;
+            margin-top: 40px;
+            display: none;
+        }
+
+        .scene-container.show {
+            display: block;
+            animation: sceneExpand 0.6s ease-out;
+        }
+
+        @keyframes sceneExpand {
+            from {
+                opacity: 0;
+                transform: scale(0.85) translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .scene-card {
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+            min-height: 480px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 30px;
+        }
+
+        .scene-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.3);
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s;
+            z-index: 20;
+        }
+
+        .scene-close:hover {
+            background: rgba(0,0,0,0.5);
+            transform: scale(1.1);
+        }
+
+        /* 圣诞老人场景 - 深绿背景 */
+        .scene-santa {
+            background: linear-gradient(160deg, #1b4332 0%, #0d2818 100%);
+        }
+
+        .santa-img-large {
+            width: 220px;
+            height: 260px;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+        }
+
+        .santa-gift-hand {
+            position: absolute;
+            width: 70px;
+            height: 70px;
+            right: 15%;
+            bottom: 35%;
+            opacity: 0;
+            transform: scale(0) rotate(-30deg);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-size: 60px;
+        }
+
+        .santa-gift-hand.show {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+            animation: giftShake 0.5s ease-in-out infinite;
+        }
+
+        @keyframes giftShake {
+            0%, 100% { transform: scale(1) rotate(-8deg); }
+            50% { transform: scale(1) rotate(8deg); }
+        }
+
+        .santa-text {
+            margin-top: 30px;
+            font-size: 18px;
+            color: var(--cream);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        /* 铃铛场景 */
+        .scene-bell {
+            background: linear-gradient(160deg, #1b4332 0%, #0d2818 100%);
+        }
+
+        .bell-img-large {
+            width: 200px;
+            height: 240px;
+            object-fit: contain;
+            transform-origin: top center;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+        }
+
+        .bell-img-large.ringing {
+            animation: bellRing 0.4s ease-in-out infinite;
+        }
+
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .bell-text {
+            margin-top: 30px;
+            font-size: 18px;
+            color: var(--cream);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        /* 雪人场景 */
+        .scene-snowman {
+            background: linear-gradient(160deg, #1b4332 0%, #0d2818 100%);
+        }
+
+        .snowman-img-large {
+            width: 200px;
+            height: 240px;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+        }
+
+        .snowman-text {
+            margin-top: 30px;
+            font-size: 18px;
+            color: var(--cream);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        /* 礼物盒场景 */
+        .scene-gift {
+            background: linear-gradient(160deg, #1b4332 0%, #0d2818 100%);
+        }
+
+        .gift-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .gift-img-large {
+            width: 200px;
+            height: 220px;
+            object-fit: contain;
+            transition: transform 0.3s;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+        }
+
+        .gift-container:hover .gift-img-large {
+            transform: scale(1.05);
+        }
+
+        .gift-light {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle, rgba(255,215,0,0.6) 0%, transparent 70%);
+            border-radius: 50%;
+            transition: transform 0.5s;
+            pointer-events: none;
+        }
+
+        .gift-light.show {
+            transform: translate(-50%, -50%) scale(1);
+            animation: lightPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes lightPulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .gift-text {
+            margin-top: 30px;
+            font-size: 18px;
+            color: var(--cream);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        /* 驯鹿场景 */
+        .scene-reindeer {
+            background: linear-gradient(160deg, #1b4332 0%, #0d2818 100%);
+            overflow: hidden;
+        }
+
+        .reindeer-img-large {
+            width: 300px;
+            height: 250px;
+            object-fit: contain;
+            transform: translateX(-500px);
+            transition: transform 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+        }
+
+        .reindeer-img-large.run-in {
+            transform: translateX(0);
+        }
+
+        .reindeer-img-large.running {
+            animation: reindeerBob 0.4s ease-in-out infinite;
+        }
+
+        @keyframes reindeerBob {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-12px) translateX(5px); }
+        }
+
+        .reindeer-text {
+            margin-top: 30px;
+            font-size: 18px;
+            color: var(--cream);
+            text-align: center;
+            line-height: 1.8;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .reindeer-text.show {
+            opacity: 1;
+        }
+
+        /* 圣诞袜场景 */
+        .scene-sock {
+            background: linear-gradient(160deg, #1b4332 0%, #0d2818 100%);
+        }
+
+        .sock-container {
+            position: relative;
+            width: 200px;
+            height: 280px;
+        }
+
+        .sock-img-large {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 40px rgba(0,0,0,0.3));
+        }
+
+        .sock-gifts {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sock-gift-item {
+            font-size: 40px;
+            opacity: 0;
+            transform: translateY(30px) scale(0);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2));
+        }
+
+        .sock-gift-item.pop {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        .sock-text {
+            margin-top: 30px;
+            font-size: 18px;
+            color: var(--cream);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        /* 第四部分：结尾 */
+        .section-end {
+            min-height: 60vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .end-text {
+            color: var(--cream);
+            font-size: 24px;
+            letter-spacing: 5px;
+            line-height: 2;
+        }
+
+        .end-subtitle {
+            color: rgba(250, 237, 205, 0.4);
+            font-size: 12px;
+            letter-spacing: 3px;
+            margin-top: 30px;
+        }
+
+        .end-icons {
+            margin-top: 40px;
+            font-size: 30px;
+            letter-spacing: 20px;
+            opacity: 0.6;
+        }
+
+        /* 烟花 */
+        .fireworks {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 150;
+        }
+
+        .firework {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: explode 1.5s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        /* 响应式 */
+        @media (max-width: 480px) {
+            .big-tree { font-size: 100px; }
+            .section-title { font-size: 24px; letter-spacing: 5px; }
+            .blessing-card { padding: 40px 25px; }
+            .photo-frame { width: 150px; height: 150px; }
+            .name { font-size: 24px; }
+            .interactive-grid { gap: 15px; }
+            .interactive-item .icon { width: 55px; height: 55px; }
+            .interactive-item .label { font-size: 11px; }
+            .scene-card { min-height: 420px; padding: 40px 20px; }
+            .santa-img-large, .bell-img-large, .snowman-img-large, .gift-img-large { width: 170px; height: 200px; }
+            .reindeer-img-large { width: 260px; height: 220px; }
+            .sock-container { width: 170px; height: 240px; }
+            .sock-gift-item { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 星星 -->
+    <div class="stars" id="stars"></div>
+
+    <!-- 雪花 -->
+    <div class="snowflakes" id="snowflakes"></div>
+
+    <!-- 烟花 -->
+    <div class="fireworks" id="fireworks"></div>
+
+    <!-- 封面 -->
+    <div class="cover" id="cover">
+        <div class="cover-glow"></div>
+        <div class="gift-box" id="giftBox" onclick="openGift()">
+            <div class="gift-box-bow">🎀</div>
+            <div class="gift-box-lid"></div>
+            <div class="gift-box-body"></div>
+        </div>
+        <div class="cover-text">轻 触 开 启</div>
+        <div class="cover-subtitle">MERRY CHRISTMAS · 圣诞快乐</div>
+    </div>
+
+    <!-- 主内容 -->
+    <div class="main-content" id="mainContent">
+        
+        <!-- 第一部分：大圣诞树 -->
+        <section class="section-tree">
+            <div class="big-tree" id="bigTree" onclick="lightUpTree()">
+                🎄
+                <div class="tree-lights" id="treeLights"></div>
+            </div>
+            <div class="section-title">圣 诞 快 乐</div>
+            <div class="section-subtitle">MERRY CHRISTMAS</div>
+            <div class="scroll-hint">↓ 滑动查看祝福 ↓</div>
+        </section>
+
+        <!-- 第二部分：照片和祝福 -->
+        <section class="section-blessing">
+            <div class="blessing-card" id="blessingCard">
+                <div class="photo-frame">
+                    <img src="photo.jpg" alt="照片">
+                </div>
+                <div class="name">亲爱的你</div>
+                <div class="message">
+                    愿这个圣诞节，<br>
+                    有雪花、有炉火、有热可可，<br>
+                    还有所有你期待的美好。<br>
+                    平安喜乐，得偿所愿。<br>
+                    愿新的一年，<br>
+                    所有的努力都有回报，<br>
+                    所有的梦想都能实现。
+                </div>
+                <div class="signature">来自小马的祝福</div>
+            </div>
+        </section>
+
+        <!-- 第三部分：互动区 -->
+        <section class="section-interactive">
+            <div class="interactive-title">互 动 乐 园</div>
+            <div class="interactive-subtitle">点击每个元素，收获惊喜</div>
+            
+            <div class="interactive-grid">
+                <div class="interactive-item" onclick="showScene('santa')">
+                    <img src="41305_transparent.png" class="icon" alt="圣诞老人">
+                    <span class="label">圣诞老人</span>
+                    <span class="hint">点击收礼物</span>
+                </div>
+                <div class="interactive-item" onclick="showScene('bell')">
+                    <img src="41304_transparent.png" class="icon" alt="铃铛">
+                    <span class="label">铃铛</span>
+                    <span class="hint">点击听铃声</span>
+                </div>
+                <div class="interactive-item" onclick="showScene('snowman')">
+                    <img src="41303_transparent.png" class="icon" alt="雪人">
+                    <span class="label">雪人</span>
+                    <span class="hint">点击玩雪</span>
+                </div>
+                <div class="interactive-item" onclick="showScene('gift')">
+                    <img src="41302_transparent.png" class="icon" alt="礼物盒">
+                    <span class="label">礼物盒</span>
+                    <span class="hint">点击拆礼物</span>
+                </div>
+                <div class="interactive-item" onclick="showScene('reindeer')">
+                    <img src="41301_transparent.png" class="icon" alt="驯鹿">
+                    <span class="label">驯鹿</span>
+                    <span class="hint">点击见驯鹿</span>
+                </div>
+                <div class="interactive-item" onclick="showScene('sock')">
+                    <img src="41300_transparent.png" class="icon" alt="圣诞袜">
+                    <span class="label">圣诞袜</span>
+                    <span class="hint">点击收礼物</span>
+                </div>
+            </div>
+
+            <!-- 场景展开区域 -->
+            <div class="scene-container" id="sceneContainer">
+                
+                <!-- 圣诞老人场景 -->
+                <div class="scene-card scene-santa" id="scene-santa" style="display:none;">
+                    <button class="scene-close" onclick="closeScene()">✕</button>
+                    <div style="position:relative;">
+                        <img src="41305_transparent.png" class="santa-img-large" alt="圣诞老人">
+                        <div class="santa-gift-hand" id="santaGiftHand">🎁</div>
+                    </div>
+                    <div class="santa-text" id="santaText">圣诞老人来送礼物啦！</div>
+                </div>
+
+                <!-- 铃铛场景 -->
+                <div class="scene-card scene-bell" id="scene-bell" style="display:none;">
+                    <button class="scene-close" onclick="closeScene()">✕</button>
+                    <img src="41304_transparent.png" class="bell-img-large" id="bellImg" alt="铃铛">
+                    <div class="bell-text">叮叮当，叮叮当<br>铃儿响叮当</div>
+                </div>
+
+                <!-- 雪人场景 -->
+                <div class="scene-card scene-snowman" id="scene-snowman" style="display:none;">
+                    <button class="scene-close" onclick="closeScene()">✕</button>
+                    <img src="41303_transparent.png" class="snowman-img-large" alt="雪人">
+                    <div class="snowman-text">下雪啦！<br>一起来堆雪人吧</div>
+                </div>
+
+                <!-- 礼物盒场景 -->
+                <div class="scene-card scene-gift" id="scene-gift" style="display:none;">
+                    <button class="scene-close" onclick="closeScene()">✕</button>
+                    <div class="gift-container" onclick="openGiftBox()">
+                        <div class="gift-light" id="giftLight"></div>
+                        <img src="41302_transparent.png" class="gift-img-large" alt="礼物盒">
+                    </div>
+                    <div class="gift-text" id="giftText">点击礼物盒<br>打开惊喜</div>
+                </div>
+
+                <!-- 驯鹿场景 -->
+                <div class="scene-card scene-reindeer" id="scene-reindeer" style="display:none;">
+                    <button class="scene-close" onclick="closeScene()">✕</button>
+                    <img src="41301_transparent.png" class="reindeer-img-large" id="reindeerImg" alt="驯鹿">
+                    <div class="reindeer-text" id="reindeerText">驯鹿拉着雪橇<br>带着礼物赶来啦！</div>
+                </div>
+
+                <!-- 圣诞袜场景 -->
+                <div class="scene-card scene-sock" id="scene-sock" style="display:none;">
+                    <button class="scene-close" onclick="closeScene()">✕</button>
+                    <div class="sock-container">
+                        <img src="41300_transparent.png" class="sock-img-large" alt="圣诞袜">
+                        <div class="sock-gifts" id="sockGifts">
+                            <span class="sock-gift-item">🎁</span>
+                            <span class="sock-gift-item">🍬</span>
+                            <span class="sock-gift-item">🍫</span>
+                            <span class="sock-gift-item">⭐</span>
+                            <span class="sock-gift-item">💝</span>
+                        </div>
+                    </div>
+                    <div class="sock-text">礼物从袜子里<br>冒出来啦！</div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 第四部分：结尾 -->
+        <section class="section-end">
+            <div class="end-text">
+                愿你的每一天<br>
+                都如圣诞般美好
+            </div>
+            <div class="end-subtitle">MAY YOUR DAYS BE MERRY AND BRIGHT</div>
+            <div class="end-icons">
+                🎄 ⭐ 🎅 ⛄ 🎁
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // 圣诞祝福语
+        const blessings = [
+            "愿你的圣诞充满欢笑，新年充满希望！",
+            "祝你圣诞快乐，平安喜乐，万事顺遂！",
+            "愿圣诞老人把你想要的都放进袜子里！",
+            "祝你在这个特别的日子里，收获满满的爱与温暖！",
+            "愿你的每一个愿望，都能在新的一年里实现！",
+            "圣诞快乐！愿幸福和健康永远陪伴着你！",
+            "祝你拥有一个白色圣诞，和一颗彩色的心！",
+            "愿这个圣诞节，带给你无尽的欢乐和美好的回忆！",
+            "祝你圣诞快乐，新年进步，心想事成！",
+            "愿你的生活如圣诞树般，闪闪发光，充满希望！"
+        ];
+
+        // 生成星星
+        function createStars() {
+            const container = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = star.style.height = (Math.random() * 3 + 1) + 'px';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                star.style.animationDuration = (Math.random() * 2 + 1) + 's';
+                container.appendChild(star);
+            }
+        }
+
+        // 生成雪花
+        function createSnowflakes() {
+            const container = document.getElementById('snowflakes');
+            const symbols = ['❄', '❅', '❆'];
+            for (let i = 0; i < 50; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                flake.style.left = Math.random() * 100 + '%';
+                flake.style.fontSize = (Math.random() * 15 + 10) + 'px';
+                flake.style.animationDuration = (Math.random() * 15 + 10) + 's';
+                flake.style.animationDelay = Math.random() * 15 + 's';
+                container.appendChild(flake);
+            }
+        }
+
+        // 拆开礼物
+        function openGift() {
+            const giftBox = document.getElementById('giftBox');
+            const cover = document.getElementById('cover');
+            const mainContent = document.getElementById('mainContent');
+
+            giftBox.classList.add('open');
+
+            setTimeout(() => {
+                cover.classList.add('hidden');
+                mainContent.classList.add('show');
+                document.body.style.overflow = 'auto';
+            }, 800);
+        }
+
+        // 点亮圣诞树
+        function lightUpTree() {
+            const tree = document.getElementById('bigTree');
+            const lights = document.getElementById('treeLights');
+            
+            tree.classList.add('lit');
+            lights.classList.add('active');
+
+            for (let i = 0; i < 20; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'light-dot';
+                dot.style.left = Math.random() * 80 + 10 + '%';
+                dot.style.top = Math.random() * 80 + 10 + '%';
+                dot.style.animationDelay = Math.random() * 1 + 's';
+                dot.style.background = ['#ffd700', '#ff6b6b', '#6bcf7f', '#4ecdc4'][Math.floor(Math.random() * 4)];
+                lights.appendChild(dot);
+            }
+
+            createFirework();
+            setTimeout(createFirework, 500);
+            setTimeout(createFirework, 1000);
+        }
+
+        // 显示场景
+        function showScene(type) {
+            const scenes = document.querySelectorAll('.scene-card');
+            scenes.forEach(scene => scene.style.display = 'none');
+
+            const container = document.getElementById('sceneContainer');
+            container.classList.add('show');
+
+            const scene = document.getElementById('scene-' + type);
+            scene.style.display = 'flex';
+
+            resetSceneAnimations();
+
+            setTimeout(() => {
+                switch(type) {
+                    case 'santa': animateSanta(); break;
+                    case 'bell': animateBell(); break;
+                    case 'snowman': animateSnowman(); break;
+                    case 'reindeer': animateReindeer(); break;
+                    case 'sock': animateSock(); break;
+                }
+            }, 300);
+
+            setTimeout(() => {
+                container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        // 重置动画
+        function resetSceneAnimations() {
+            document.getElementById('santaGiftHand').classList.remove('show');
+            document.getElementById('bellImg').classList.remove('ringing');
+            document.getElementById('giftLight').classList.remove('show');
+            document.getElementById('reindeerImg').classList.remove('run-in', 'running');
+            document.getElementById('reindeerText').classList.remove('show');
+            document.querySelectorAll('.sock-gift-item').forEach(item => {
+                item.classList.remove('pop');
+            });
+        }
+
+        // 圣诞老人动画
+        function animateSanta() {
+            const giftHand = document.getElementById('santaGiftHand');
+            const santaText = document.getElementById('santaText');
+            const randomBlessing = blessings[Math.floor(Math.random() * blessings.length)];
+            
+            setTimeout(() => {
+                giftHand.classList.add('show');
+                santaText.textContent = '这是给你的礼物！';
+            }, 500);
+
+            setTimeout(() => {
+                santaText.textContent = randomBlessing;
+            }, 2000);
+        }
+
+        // 铃铛动画
+        function animateBell() {
+            document.getElementById('bellImg').classList.add('ringing');
+            playBellSound();
+        }
+
+        // 雪人动画
+        function animateSnowman() {
+            intensifySnow();
+        }
+
+        // 礼物盒动画
+        function openGiftBox() {
+            document.getElementById('giftLight').classList.add('show');
+            document.getElementById('giftText').innerHTML = '惊喜打开！<br>烟花绽放！';
+            
+            createFirework();
+            setTimeout(createFirework, 400);
+            setTimeout(createFirework, 800);
+            setTimeout(createFirework, 1200);
+        }
+
+        // 驯鹿动画
+        function animateReindeer() {
+            const reindeerImg = document.getElementById('reindeerImg');
+            const reindeerText = document.getElementById('reindeerText');
+            
+            reindeerImg.classList.add('run-in');
+            
+            setTimeout(() => {
+                reindeerImg.classList.add('running');
+            }, 1500);
+            
+            setTimeout(() => {
+                reindeerText.classList.add('show');
+            }, 1000);
+        }
+
+        // 圣诞袜动画
+        function animateSock() {
+            const giftItems = document.querySelectorAll('.sock-gift-item');
+            giftItems.forEach((item, index) => {
+                setTimeout(() => {
+                    item.classList.add('pop');
+                }, index * 300);
+            });
+        }
+
+        // 关闭场景
+        function closeScene() {
+            document.getElementById('sceneContainer').classList.remove('show');
+        }
+
+        // 播放铃声
+        function playBellSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                for (let i = 0; i < 6; i++) {
+                    setTimeout(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        oscillator.frequency.value = 800 + Math.random() * 400;
+                        oscillator.type = 'sine';
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.5);
+                    }, i * 200);
+                }
+            } catch (e) {
+                console.log('Audio not supported');
+            }
+        }
+
+        // 加强下雪
+        function intensifySnow() {
+            const container = document.getElementById('snowflakes');
+            const symbols = ['❄', '❅', '❆'];
+            for (let i = 0; i < 60; i++) {
+                const flake = document.createElement('div');
+                flake.className = 'snowflake';
+                flake.innerHTML = symbols[Math.floor(Math.random() * symbols.length)];
+                flake.style.left = Math.random() * 100 + '%';
+                flake.style.fontSize = (Math.random() * 25 + 15) + 'px';
+                flake.style.animationDuration = (Math.random() * 6 + 4) + 's';
+                flake.style.opacity = '0.9';
+                container.appendChild(flake);
+                setTimeout(() => flake.remove(), 6000);
+            }
+        }
+
+        // 生成烟花
+        function createFirework() {
+            const container = document.getElementById('fireworks');
+            const x = Math.random() * window.innerWidth;
+            const y = Math.random() * window.innerHeight * 0.4 + 50;
+            const colors = ['#d4a373', '#ffd700', '#c1121f', '#2d6a4f', '#ff6b6b', '#6bcf7f'];
+
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'firework';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.background = color;
+                particle.style.boxShadow = `0 0 15px ${color}`;
+                const angle = (Math.PI * 2 * i) / 50;
+                const velocity = Math.random() * 150 + 80;
+                particle.style.setProperty('--tx', Math.cos(angle) * velocity + 'px');
+                particle.style.setProperty('--ty', Math.sin(angle) * velocity + 'px');
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 1500);
+            }
+        }
+
+        // 滚动检测
+        function checkScroll() {
+            const blessingCard = document.getElementById('blessingCard');
+            const rect = blessingCard.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.8) {
+                blessingCard.classList.add('visible');
+            }
+        }
+
+        // 初始化
+        createStars();
+        createSnowflakes();
+        document.body.style.overflow = 'hidden';
+        window.addEventListener('scroll', checkScroll);
+    </script>
+</body>
+</html>
